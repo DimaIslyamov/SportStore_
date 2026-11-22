@@ -65,6 +65,13 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
+if env.bool("DJANGO_SERVE_COLLECTED_STATIC", default=False):
+    security_middleware = "django.middleware.security.SecurityMiddleware"
+    MIDDLEWARE.insert(
+        MIDDLEWARE.index(security_middleware) + 1,
+        "whitenoise.middleware.WhiteNoiseMiddleware",
+    )
+
 ROOT_URLCONF = "config.urls"
 
 TEMPLATES = [

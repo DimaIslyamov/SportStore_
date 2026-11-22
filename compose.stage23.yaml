@@ -1,0 +1,56 @@
+name: sportstore-stage23
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: sportstore_stage23
+      POSTGRES_USER: sportstore_stage23
+      POSTGRES_PASSWORD: ${STAGE23_DB_PASSWORD:?Generate .env.stage23 first}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  django:
+    build:
+      context: .
+    command: ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--forwarded-allow-ips=", "config.wsgi:application"]
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.base
+      DJANGO_SECRET_KEY: ${STAGE23_DJANGO_SECRET_KEY:?Generate .env.stage23 first}
+      JWT_SIGNING_KEY: ${STAGE23_JWT_SIGNING_KEY:?Generate .env.stage23 first}
+      DJANGO_ALLOWED_HOSTS: "127.0.0.1,localhost"
+      DJANGO_SERVE_COLLECTED_STATIC: "True"
+      DJANGO_SESSION_COOKIE_SECURE: "False"
+      DJANGO_CSRF_COOKIE_SECURE: "False"
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+      DJANGO_SECURE_HSTS_SECONDS: "0"
+      DATABASE_URL: "postgresql://sportstore_stage23:${STAGE23_DB_PASSWORD:?Generate .env.stage23 first}@postgres:5432/sportstore_stage23"
+      CATALOG_S3_BUCKET: ""
+      CATALOG_S3_REGION: ""
+      AWS_EC2_METADATA_DISABLED: "true"
+    ports:
+      - "127.0.0.1:18023:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/', timeout=5).close()"
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
