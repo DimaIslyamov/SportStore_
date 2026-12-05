@@ -1,0 +1,74 @@
+name: SportStore CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: sportstore_ci
+          POSTGRES_USER: sportstore_ci
+          POSTGRES_PASSWORD: sportstore-ci-only
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U sportstore_ci -d sportstore_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 10s
+
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.base
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,testserver"
+      DATABASE_URL: "postgresql://sportstore_ci:sportstore-ci-only@127.0.0.1:5432/sportstore_ci"
+      CATALOG_S3_BUCKET: ""
+      CATALOG_S3_REGION: ""
+      AWS_EC2_METADATA_DISABLED: "true"
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python --version
+          python -m pip install -r requirements-dev.txt
+
+      - name: Generate temporary Django and JWT keys
+        run: |
+          django_key="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          jwt_key="$(python -c 'import secrets; print(secrets.token_urlsafe(64))')"
+          printf '::add-mask::%s\n' "$django_key" "$jwt_key"
+          {
+            printf 'DJANGO_SECRET_KEY=%s\n' "$django_key"
+            printf 'JWT_SIGNING_KEY=%s\n' "$jwt_key"
+          } >> "$GITHUB_ENV"
+
+      - name: Check Django and migration files
+        run: make check PYTHON=python
+
+      - name: Run full pytest suite
+        env:
+          PYTEST_ADDOPTS: "-vv"
+        run: make test PYTHON=python
+
+      - name: Check Ruff lint and formatting
+        run: make lint PYTHON=python
