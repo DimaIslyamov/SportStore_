@@ -15,6 +15,7 @@ from . import services
 from .errors import CheckoutError
 from .models import IdempotencyRecord
 from .serializers import CheckoutOrderOutputSerializer
+from .tasks import enqueue_order_confirmation_on_commit
 
 OPERATION = "checkout"
 RESULT_TTL = timedelta(hours=24)
@@ -141,13 +142,17 @@ def _execute(*, record_id, user, address_id):
                 record, state=State.FAILED, status_code=exc.status_code, body=body
             )
 
-        return _finish(
+        result = _finish(
             record,
             state=State.COMPLETED,
             status_code=http.HTTP_201_CREATED,
             body=CheckoutOrderOutputSerializer(order).data,
             resource_id=order.pk,
         )
+
+        enqueue_order_confirmation_on_commit(order.pk)
+
+        return result
 
 
 def idempotent_checkout(*, user, address_id: int, key: UUID) -> CheckoutResult:

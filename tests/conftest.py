@@ -16,6 +16,11 @@ def isolate_throttle_cache(settings):
     }
 
 
+@pytest.fixture(autouse=True)
+def disable_checkout_task_publication(settings):
+    settings.CELERY_BROKER_URL = ""
+
+
 @pytest.fixture
 def raw_password():
     return "Zp9!R6m4#T2q8A"

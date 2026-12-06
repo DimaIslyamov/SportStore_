@@ -1,7 +1,9 @@
 import json
 import logging
+
 from contextvars import ContextVar
 from datetime import datetime, timezone
+from uuid import UUID
 
 from django.db import transaction
 
@@ -15,6 +17,11 @@ EVENTS = {
     "order_status_changed",
     "payment_succeeded",
     "payment_failed",
+    "order_confirmation_published",
+    "order_confirmation_publish_failed",
+    "order_confirmation_completed",
+    "order_confirmation_skipped",
+    "order_confirmation_failed",
 }
 
 
@@ -59,6 +66,17 @@ class JsonFormatter(logging.Formatter):
                 and len(value) <= 80
             ):
                 payload[name] = value
+
+        task_id = getattr(record, "task_id", None)
+        if isinstance(task_id, str) and len(task_id) == 36:
+            try:
+                parsed_task_id = UUID(task_id)
+            except ValueError:
+                pass
+            else:
+                if str(parsed_task_id) == task_id:
+                    payload["task_id"] = task_id
+
         # No getMessage(), request, body, headers, args or traceback serialization.
         return json.dumps(payload, ensure_ascii=False)
 

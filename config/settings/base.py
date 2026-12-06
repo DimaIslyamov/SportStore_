@@ -100,6 +100,19 @@ DATABASES["default"]["OPTIONS"] = {
 
 AUTH_USER_MODEL = "accounts.User"
 
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "orders@sportstore.example"
+
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="")
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_BROKER_TRANSPORT_OPTIONS = {
+    "socket_connect_timeout": 2,
+    "socket_timeout": 2,
+}
+CELERY_WORKER_HIJACK_ROOT_LOGGER = False
+CELERY_WORKER_REDIRECT_STDOUTS = False
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": (

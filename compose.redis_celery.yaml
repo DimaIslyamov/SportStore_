@@ -1,0 +1,40 @@
+x-redis-celery-env: &redis-celery-env
+  DJANGO_SETTINGS_MODULE: config.settings.local
+  DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}"
+  CELERY_BROKER_URL: redis://redis:6379/0
+
+services:
+  django:
+    environment: *redis-celery-env
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:8.12.1-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-16379}:6379"
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  celery-worker:
+    build:
+      context: .
+    env_file:
+      - .env
+    environment: *redis-celery-env
+    command:
+      ["celery", "-A", "config.celery:app", "worker", "--loglevel=INFO", "--pool=solo"]
+    volumes:
+      - .:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
