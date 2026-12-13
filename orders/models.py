@@ -7,6 +7,8 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
 
+from core.models import TimestampedModel
+
 from .numbers import generate_order_number
 
 ZERO = Decimal("0.00")
@@ -16,7 +18,7 @@ MAX_LINE_TOTAL = Decimal("99999999999.99")
 MAX_ORDER_MONEY = Decimal("9999999999999999.99")
 
 
-class Order(models.Model):
+class Order(TimestampedModel):
     class Status(models.TextChoices):
         PENDING = "PENDING", "Pending"
         PAID = "PAID", "Paid"
@@ -74,8 +76,6 @@ class Order(models.Model):
             MinValueValidator(ZERO),
         ],
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("-created_at", "-id")

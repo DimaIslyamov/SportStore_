@@ -3,7 +3,7 @@ name: sportstore
 services:
   postgres:
     image: postgres:17
-    environment:
+    environment: &postgres_environment
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
@@ -23,11 +23,13 @@ services:
   django:
     build:
       context: .
-    env_file:
-      - .env
-    environment:
+    env_file: &development_env_file
+      - path: .env
+        required: false
+    environment: &development_environment
       DJANGO_SETTINGS_MODULE: config.settings.local
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}"
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-}
     ports:
       - "127.0.0.1:${DJANGO_HOST_PORT:-8000}:8000"
     volumes:
@@ -46,5 +48,88 @@ services:
       retries: 5
       start_period: 15s
 
+  redis:
+    profiles: [async]
+    image: redis:8.12.1-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:${REDIS_HOST_PORT:-16379}:6379"
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  celery-worker:
+    profiles: [async]
+    build:
+      context: .
+    env_file: *development_env_file
+    environment:
+      <<: *development_environment
+      CELERY_BROKER_URL: redis://redis:6379/0
+    command:
+      ["celery", "-A", "config.celery:app", "worker", "--loglevel=INFO", "--pool=solo"]
+    volumes:
+      - .:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  postgres-validation:
+    profiles: [validation]
+    image: postgres:17
+    environment: *postgres_environment
+    volumes:
+      - validation_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  django-validation:
+    profiles: [validation]
+    build:
+      context: .
+    command: ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--forwarded-allow-ips=", "config.wsgi:application"]
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.base
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
+      DJANGO_ALLOWED_HOSTS: "127.0.0.1,localhost"
+      DJANGO_SERVE_COLLECTED_STATIC: "True"
+      DJANGO_SESSION_COOKIE_SECURE: "False"
+      DJANGO_CSRF_COOKIE_SECURE: "False"
+      DJANGO_SECURE_SSL_REDIRECT: "False"
+      DJANGO_SECURE_HSTS_SECONDS: "0"
+      DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-validation:5432/${POSTGRES_DB}"
+      CATALOG_S3_BUCKET: ""
+      CATALOG_S3_REGION: ""
+      AWS_EC2_METADATA_DISABLED: "true"
+    ports:
+      - "127.0.0.1:18023:8000"
+    depends_on:
+      postgres-validation:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/', timeout=5).close()"
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  validation_postgres_data:

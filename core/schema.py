@@ -1,5 +1,10 @@
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse
+from drf_spectacular.utils import (
+    OpenApiExample,
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+)
 from rest_framework import serializers
 
 
@@ -145,3 +150,38 @@ def require_command_fields(result, generator, request, public):
             schema["required"] = [field]
 
     return result
+
+
+health_schema = extend_schema(
+    operation_id="health_retrieve",
+    tags=["Health"],
+    summary="Check API and PostgreSQL connectivity",
+    auth=[],
+    parameters=[REQUEST_ID_RESPONSE],
+    responses={
+        200: HealthOutputSerializer,
+        503: ERROR_RESPONSES[503],
+        **COMMON_ERRORS,
+    },
+    examples=[
+        OpenApiExample(
+            "Database available",
+            value={"status": "ok", "database": "ok"},
+            response_only=True,
+            status_codes=[200],
+        ),
+        OpenApiExample(
+            "Database unavailable",
+            value={
+                "error": {
+                    "code": "SERVICE_UNAVAILABLE",
+                    "message": "Service unavailable.",
+                    "details": {"status": "error", "database": "unavailable"},
+                    "request_id": "8f413c8d-2975-4ed3-951f-4a8c875491e2",
+                }
+            },
+            response_only=True,
+            status_codes=[503],
+        ),
+    ],
+)

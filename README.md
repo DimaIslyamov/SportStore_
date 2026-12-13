@@ -22,7 +22,7 @@ strings.
 | Language & Framework | Python 3.13 in Docker, Django 5.2 |
 | API & Authentication | Django REST Framework, SimpleJWT |
 | Database | PostgreSQL 17, psycopg |
-| Infrastructure | Docker, Docker Compose, Django development server, Gunicorn (WSGI), WhiteNoise |
+| Infrastructure | Docker Compose, Django development server, Gunicorn (WSGI), WhiteNoise, Redis and Celery |
 | File Storage | Amazon S3 via boto3; Pillow for image validation |
 | API Documentation | drf-spectacular, OpenAPI 3.0.3, Swagger UI |
 | Testing & Code Quality | pytest, pytest-django, Ruff |
@@ -95,15 +95,22 @@ SportStore_/
 ├── accounts/             # Users, JWT, roles, addresses
 ├── catalog/              # Catalog, variants, inventory, images, S3 storage
 ├── cart/                 # Customer carts and item operations
-├── orders/               # Checkout, snapshots, idempotency, order lifecycle
+├── orders/               # Checkout, snapshots, idempotency, lifecycle, confirmation task
 ├── payments/             # Payment attempts and fake provider
-├── core/                 # Health, error handling, request IDs, logging, schema helpers
+├── core/                 # Health, errors, request IDs, logging, shared models and schema
 ├── config/               # Django settings and root URL configuration
-├── tests/                # Automated tests organized by domain/stage
-├── scripts/              # Additional development and learning scenarios
+├── tests/                # Root tests for accounts, public catalog, and security
+│   ├── cart/
+│   ├── catalog_management/
+│   ├── checkout/         # Includes idempotency and order confirmation
+│   ├── observability/
+│   ├── openapi/
+│   ├── order_domain/
+│   ├── order_lifecycle/
+│   └── payments/
+├── scripts/              # Includes demo_order_snapshots.py
 ├── manage.py
-├── compose.yaml           # Development stack with a source bind mount
-├── compose.stage23.yaml   # Isolated Docker validation stack
+├── compose.yaml          # Development, async, and isolated validation
 ├── Dockerfile
 ├── Makefile
 ├── .env.example
@@ -119,7 +126,7 @@ PostgreSQL constraints and transactions enforce data integrity.
 
 ### 1. Clone the repository
 
-Prerequisites: Git and Docker with the Docker Compose CLI plugin.
+Use Git and Docker Compose 2.24 or newer. The Make targets require Make.
 
 ```bash
 git clone https://github.com/DimaIslyamov/SportStore_.git
@@ -158,7 +165,7 @@ application-set expiry; access depends on the object existing and S3 read
 permissions. The application does not generate presigned URLs or proxy private
 images, and a SportStore JWT does not authorize S3 downloads.
 
-The Stage 7 delivery model assumes public read access to the dedicated catalog
+Catalog image delivery assumes public read access to the dedicated catalog
 media prefix. Bucket policies and Block Public Access settings are managed
 outside the application; the repository cannot confirm a deployed bucket's
 privacy. A private object will not load anonymously through its unsigned URL.
@@ -205,58 +212,86 @@ at [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/); create a techni
 administrator with `docker compose exec django python manage.py createsuperuser`
 if needed.
 
-Use `docker compose logs -f django` to inspect application logs. Stop the services
-with `docker compose down`; the PostgreSQL named volume is retained.
+Use `make up` for subsequent development starts and `make logs` to follow the
+Django logs. `make down` removes the development containers and network,
+including optional async containers, and retains `sportstore_postgres_data`.
+The default project remains `sportstore`.
 
-## Stage 23 — Isolated Docker Validation
+## Optional Order Confirmation — Redis and Celery
 
-| Setting | Development | Stage 23 |
-| --- | --- | --- |
-| Compose file | `compose.yaml` | `compose.stage23.yaml` |
-| Django | `config.settings.local`, development server, source bind mount | `config.settings.base`, `DEBUG=False`, Gunicorn serving `config.wsgi:application` from the image, WhiteNoise serving collected Admin assets |
-| Host access | Django on `127.0.0.1:8000` and PostgreSQL on `127.0.0.1:5433` by default | Django on `127.0.0.1:18023`, PostgreSQL 17 reachable inside the Compose network |
-| Database volume | `sportstore_postgres_data` | `sportstore-stage23_postgres_data` |
-
-From the repository root, generate `.env.stage23` once for the isolated project.
-The command uses host Python 3, creates the file with mode `0600`, and refuses
-to replace an existing file. Keep it for subsequent starts with the same volume.
+A successful new checkout attempts to queue an order confirmation after the
+transaction commits. The worker uses the console email backend. Replaying a
+checkout returns the stored result without another notification. An empty
+`CELERY_BROKER_URL` in the development environment disables publication.
 
 ```bash
-python3 - <<'PY'
+make up-celery
+make ps-celery
+make logs-celery
+```
+
+`make up-celery` waits for healthy PostgreSQL and Redis, then starts Django and
+the worker with `redis://redis:6379/0`. The host Redis port defaults to 16379 on
+loopback. Redis uses temporary storage. Let queued tasks finish before stopping
+it. To return to the default development stack with your `.env` broker setting,
+run `make stop-celery` followed by `make up`. `make stop-celery` stops all four
+services in the async stack.
+
+## Isolated Docker Validation
+
+| Setting | Development | Validation |
+| --- | --- | --- |
+| Services | `postgres`, `django` | `postgres-validation`, `django-validation` |
+| Django | Local settings, runserver, source bind mount | Base settings, Gunicorn and WhiteNoise, code and collected static files from the image |
+| Host access | Loopback ports 8000 for Django and 5433 for PostgreSQL by default | Loopback port 18023 for Django; PostgreSQL is available within the Compose network |
+| Project and volume | `sportstore`, `sportstore_postgres_data` | `sportstore-validation`, `sportstore-validation_validation_postgres_data` |
+
+Generate `.env.validation` once from the repository root. The command creates a
+private file, refuses to overwrite an existing one, and generates independent
+keys. Keep the file with the new validation project for later starts.
+
+```bash
+python3 - <<'PYENV'
 import os
 import secrets
 
-fd = os.open(".env.stage23", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+fd = os.open(".env.validation", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, "w", encoding="utf-8") as env_file:
-    for name in ("STAGE23_DB_PASSWORD", "STAGE23_DJANGO_SECRET_KEY", "STAGE23_JWT_SIGNING_KEY"):
+    env_file.write("POSTGRES_DB=sportstore_validation\nPOSTGRES_USER=sportstore_validation\n")
+    for name in ("POSTGRES_PASSWORD", "DJANGO_SECRET_KEY", "JWT_SIGNING_KEY"):
         env_file.write(f"{name}={secrets.token_urlsafe(64)}\n")
-PY
+PYENV
 ```
 
-Run the following commands from the repository root. The function selects the
-Stage 23 project, Compose file, and env file.
+Define `dc_validation` in your shell. It selects the validation project and env
+file and clears exported variables that could override the validation credentials.
+Pass explicit service names when starting the stack. A profile enables its
+services alongside unprofiled services in the configuration.
 
 ```bash
-dc23() {
-  env -u STAGE23_DB_PASSWORD -u STAGE23_DJANGO_SECRET_KEY -u STAGE23_JWT_SIGNING_KEY \
-    docker compose --env-file .env.stage23 -f compose.stage23.yaml -p sportstore-stage23 "$@"
+dc_validation() {
+  env -u POSTGRES_DB -u POSTGRES_USER -u POSTGRES_PASSWORD \
+      -u DJANGO_SECRET_KEY -u JWT_SIGNING_KEY \
+    docker compose --env-file .env.validation -f compose.yaml \
+      -p sportstore-validation --profile validation "$@"
 }
 
-dc23 config --quiet
-dc23 build django
-dc23 up -d --wait postgres
-dc23 run --rm --no-deps -T django python manage.py migrate --noinput
-dc23 up -d --wait django
-dc23 ps
+dc_validation config --quiet
+dc_validation build django-validation
+dc_validation up -d --wait postgres-validation
+dc_validation run --rm --no-deps -T django-validation python manage.py migrate --noinput
+dc_validation up -d --wait django-validation
+dc_validation ps
 curl -fsS http://127.0.0.1:18023/api/v1/health/
 curl -fsSI http://127.0.0.1:18023/static/admin/css/base.css
 ```
 
-Both services should report healthy. The health endpoint returns HTTP 200 with
-`{"status":"ok","database":"ok"}` and the Admin stylesheet returns HTTP 200.
-`dc23 stop` stops the services and `dc23 start --wait` starts them again.
-PostgreSQL data persists in the named volume across restarts and container
-recreation.
+The API health response should be `{"status":"ok","database":"ok"}` and the
+Admin stylesheet should return HTTP 200. Use `dc_validation logs django-validation`
+for the API logs. Stop with `dc_validation stop postgres-validation django-validation`
+and resume with `dc_validation start --wait postgres-validation django-validation`.
+`dc_validation down` removes the project containers and network and retains the
+new validation volume. The legacy validation volume is kept separately for rollback.
 
 ## API Documentation
 
@@ -265,8 +300,12 @@ recreation.
   default; JSON via `Accept: application/vnd.oai.openapi+json`.
 - Business API prefix: `/api/v1/`.
 
-These URLs use the default development port. For Stage 23, use
+These URLs use the default development port. For isolated validation, use
 `127.0.0.1:18023` with the same paths. Swagger UI loads its assets from a CDN.
+
+The API annotations live in `schema.py` inside the relevant apps, with
+manager catalog annotations in `catalog/manager_schema.py`. Views import their
+schema decorators. `core/schema.py` defines shared response and header annotations.
 
 ### Authenticate in Swagger
 
@@ -337,9 +376,12 @@ The suite covers business workflows, permissions, ownership, snapshots,
 transaction rollback, idempotency, query counts, and concurrent operations on
 real PostgreSQL. Image tests use fake storage instead of live AWS calls.
 
-The independent Stage 23 audit recorded **1153 passed** on PostgreSQL in the
-Docker stack. To run the suite in that stack with its validated settings, use
-`dc23 exec -T django python -m pytest --ds=config.settings.base -q`.
+The full PostgreSQL regression suite contains **1163 test cases**, including the
+Accounts migration tests. Tests live under `tests/` and use the domain directories
+listed above. To collect node IDs, use `python -m pytest --collect-only`.
+The historical CI run and the local refactoring regression both passed all 1163.
+For local parity with CI settings, use `DJANGO_SETTINGS_MODULE=config.settings.base`
+with an isolated PostgreSQL instance and a role that can create a test database.
 
 With Make installed, `make docker-check` and `make docker-test` are shortcuts for
 the corresponding checks and test command above.
@@ -361,11 +403,9 @@ checks and `makemigrations --check --dry-run`; `make test` runs pytest;
 
 ## Project Status & Scope
 
-**Diploma MVP complete.** Stage 21 completed the full PostgreSQL quality gate,
-Stage 22 completed the security baseline and API hardening, and Stage 23
-validated the isolated Docker stack, data persistence, and the end-to-end
-shopping workflow through delivery.
-
-Redis/Celery, background jobs, catalog caching, reviews, wishlists, promotions,
-real payment integrations, webhooks, refunds, CI/CD, and public deployment are
-outside the Diploma MVP scope.
+**Diploma MVP complete.** The PostgreSQL quality gate, API security hardening,
+isolated Docker validation, and shopping workflow through delivery are in place.
+GitHub Actions runs quality checks, and Redis and Celery support optional order
+confirmation after checkout. Catalog caching, reviews, wishlists, promotions,
+real payment integrations, webhooks, refunds, and public deployment remain outside
+the implemented scope.

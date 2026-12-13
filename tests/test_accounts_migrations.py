@@ -48,7 +48,9 @@ def migrate_accounts(transactional_db):
         migrate_to()
 
 
-def test_stage1_upgrade_preserves_users_and_backfills_metadata(migrate_accounts):
+def test_initial_migration_upgrade_preserves_users_and_backfills_metadata(
+    migrate_accounts,
+):
     User = migrate_accounts(INITIAL)
     user = User.objects.create(
         email=" Legacy@Example.COM ",
@@ -187,7 +189,7 @@ def test_normalization_preserves_a_concurrent_email_edit(migrate_accounts):
         (["valid@example.com", "   "], "empty email"),
     ],
 )
-def test_stage1_email_validation_is_atomic(migrate_accounts, emails, error):
+def test_initial_migration_email_validation_is_atomic(migrate_accounts, emails, error):
     User = migrate_accounts(INITIAL)
     for email in emails:
         User.objects.create(email=email, password="existing-password-hash")

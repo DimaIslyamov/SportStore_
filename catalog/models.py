@@ -5,6 +5,7 @@ from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import F, Q
 
+from core.models import TimestampedModel
 
 catalog_slug_validator = RegexValidator(
     regex=r"^[a-z0-9_-]+$",
@@ -22,7 +23,7 @@ barcode_validator = RegexValidator(
 )
 
 
-class Category(models.Model):
+class Category(TimestampedModel):
     parent = models.ForeignKey(
         "self",
         on_delete=models.PROTECT,
@@ -38,8 +39,6 @@ class Category(models.Model):
     )
     description = models.TextField(blank=True, default="")
     is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("name", "id")
@@ -87,7 +86,7 @@ class Attribute(models.Model):
         return self.name
 
 
-class Product(models.Model):
+class Product(TimestampedModel):
     category = models.ForeignKey(
         Category,
         on_delete=models.PROTECT,
@@ -110,8 +109,6 @@ class Product(models.Model):
         null=False,
     )
     is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("name", "id")

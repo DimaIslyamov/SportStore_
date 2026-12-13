@@ -43,22 +43,23 @@ up:
 	docker compose up -d --build --wait
 
 down:
-	docker compose down
+	docker compose --profile async down
 
 logs:
 	docker compose logs -f django
 
 up-celery:
-	docker compose -f compose.yaml -f compose.redis_celery.yaml up -d --build --wait
+	docker compose --profile async up -d --wait postgres redis
+	CELERY_BROKER_URL=redis://redis:6379/0 docker compose --profile async up -d --build --wait django celery-worker
 
 stop-celery:
-	docker compose -f compose.yaml -f compose.redis_celery.yaml stop
+	docker compose --profile async stop
 
 logs-celery:
-	docker compose -f compose.yaml -f compose.redis_celery.yaml logs -f celery-worker
+	docker compose --profile async logs -f celery-worker
 
 ps-celery:
-	docker compose -f compose.yaml -f compose.redis_celery.yaml ps
+	docker compose --profile async ps
 
 docker-check:
 	docker compose exec django python manage.py check
