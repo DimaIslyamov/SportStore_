@@ -1,4 +1,4 @@
-import { ApiError } from '../../api/client'
+import { ApiError, retryAfterDeadline } from '../../api/client'
 import { accountError, fieldError } from '../account/form-data'
 import type { Cart } from '../cart/cart-session'
 
@@ -86,9 +86,6 @@ export function checkoutError(error: unknown) {
     message = accountError(error, fallback).message
   }
 
-  const now = Date.now()
-  const raw = error.retryAfter?.trim()
-  const deadline = raw && /^\d+$/.test(raw) ? now + Number(raw) * 1000 : Date.parse(raw ?? '')
-  const retryAt = Number.isFinite(deadline) && deadline > now ? deadline : undefined
-  return { kind, message: error.requestId ? `${message} Request ID: ${error.requestId}` : message, retryAt }
+  return { kind, message: error.requestId ? `${message} Request ID: ${error.requestId}` : message,
+    retryAt: retryAfterDeadline(error.retryAfter) }
 }

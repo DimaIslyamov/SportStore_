@@ -82,7 +82,12 @@ function CustomerCheckout({ userId }: { userId: number }) {
             <div><dt>Total</dt><dd>{formatPrice(order.total, order.currency)}</dd></div>
           </dl>
           {!currentStatus && <p className="muted">The current order status could not be loaded.</p>}
-          <Link className="button" to="/catalog">Continue shopping <span aria-hidden="true">→</span></Link>
+          <div className="account-actions">
+            {order.status === 'PENDING' && <Link className="button" to={`/orders/${order.id}/payment`}>
+              Proceed to payment <span aria-hidden="true">→</span>
+            </Link>}
+            <Link className="text-link" to="/catalog">Continue shopping <span aria-hidden="true">→</span></Link>
+          </div>
         </div>
       </Container>
     )

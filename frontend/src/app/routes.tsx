@@ -8,13 +8,13 @@ import { CatalogPage } from '../features/catalog/catalog-page'
 import { HomePage } from '../features/catalog/home'
 import { ProductDetailPage } from '../features/catalog/product-page'
 import { CheckoutPage } from '../features/checkout/checkout-page'
+import { PaymentPage } from '../features/payment/payment-page'
 import { NotFoundPage, UpcomingPage } from '../features/pages'
 import { Layout } from './layout'
 
 const customerRoutes = [
   { path: 'account/orders', title: 'Orders' },
   { path: 'account/orders/:id', title: 'Order details' },
-  { path: 'account/orders/:id/payment', title: 'Payment' },
 ]
 
 const managerRoutes = [
@@ -41,6 +41,8 @@ export function AppRoutes() {
         <Route element={<RequireAccount role="CUSTOMER" />}>
           <Route path="cart" element={<CartPage />} />
           <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="orders/:orderId/payment" element={<PaymentPage />} />
+          <Route path="account/orders/:orderId/payment" element={<PaymentPage />} />
           <Route path="account/addresses" element={<AddressesPage />} />
           {customerRoutes.map(({ path, title }) => (
             <Route key={path} path={path} element={<UpcomingPage title={title} />} />

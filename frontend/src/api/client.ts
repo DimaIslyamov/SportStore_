@@ -37,6 +37,13 @@ export class ApiError extends Error {
   }
 }
 
+export function retryAfterDeadline(header: string | null) {
+  const raw = header?.trim()
+  const now = Date.now()
+  const deadline = raw && /^\d+$/.test(raw) ? now + Number(raw) * 1000 : Date.parse(raw ?? '')
+  return Number.isFinite(deadline) && deadline > now ? deadline : undefined
+}
+
 function readErrorEnvelope(data: unknown) {
   if (!data || typeof data !== 'object' || !('error' in data)) {
     return null
