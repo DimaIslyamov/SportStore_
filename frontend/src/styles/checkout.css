@@ -1,0 +1,79 @@
+@layer components {
+  .checkout-page,
+  .checkout-layout,
+  .checkout-panel,
+  .checkout-addresses,
+  .checkout-lines,
+  .checkout-receipt dl {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .checkout-page {
+    align-content: start;
+  }
+
+  .checkout-layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .checkout-panel {
+    align-content: start;
+  }
+
+  .checkout-address {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.8rem;
+    border: 1px solid #c7cbc9;
+    border-radius: var(--radius-control);
+    background: var(--color-white);
+    padding: 0.85rem;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  .checkout-address:has(input:checked) {
+    border-color: #708e23;
+    background: color-mix(in srgb, var(--color-lime) 14%, var(--color-white));
+  }
+
+  .checkout-address input {
+    margin-top: 0.2rem;
+    accent-color: var(--color-charcoal);
+  }
+
+  .checkout-lines > li,
+  .checkout-subtotal > div,
+  .checkout-receipt dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 0.85rem;
+    padding-block: 0.55rem;
+    overflow-wrap: anywhere;
+  }
+
+  .checkout-lines > li + li,
+  .checkout-subtotal,
+  .checkout-receipt dl > div + div {
+    border-top: 1px solid #c7cbc9;
+  }
+
+  .checkout-subtotal,
+  .checkout-receipt dd {
+    font-weight: 800;
+  }
+
+  .checkout-receipt {
+    width: min(100%, 38rem);
+  }
+
+  @media (min-width: 52rem) {
+    .checkout-layout {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+}

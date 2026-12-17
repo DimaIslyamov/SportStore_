@@ -1,0 +1,1051 @@
+{
+  "schema_version": "1.0",
+  "dataset": "SportStore Energy Lab demo catalog",
+  "currency": "PLN",
+  "synthetic_demo_data": true,
+  "notes": [
+    "All names, brands, prices, specifications and stock are fictional demo data, not claims about real products.",
+    "This manifest is import input, not a SportStore API payload. Map slugs to DB IDs and use existing API contracts. Attributes without manager endpoints require a separately agreed ORM/seed path; never invent endpoints.",
+    "Product image files are relative to the manifest. Use existing Manager image upload endpoint; never directly write S3 URLs or bypass backend validation. Preserve existing database records and do not overwrite existing slugs or SKUs without separate agreement."
+  ],
+  "brands": [
+    {
+      "name": "Veyra Motion",
+      "slug": "veyra-motion",
+      "description": "Running and performance footwear."
+    },
+    {
+      "name": "Nivaro Athletics",
+      "slug": "nivaro-athletics",
+      "description": "Training essentials and activewear."
+    },
+    {
+      "name": "Torqvale",
+      "slug": "torqvale",
+      "description": "Strength and home fitness equipment."
+    },
+    {
+      "name": "Aerovex",
+      "slug": "aerovex",
+      "description": "Practical training accessories and indoor cardio."
+    },
+    {
+      "name": "CourtVanta",
+      "slug": "courtvanta",
+      "description": "Equipment for court and field sports."
+    }
+  ],
+  "categories": [
+    {
+      "name": "Footwear",
+      "slug": "footwear",
+      "parent_slug": null,
+      "description": "Shop footwear for training and an active lifestyle."
+    },
+    {
+      "name": "Running Shoes",
+      "slug": "running-shoes",
+      "parent_slug": "footwear",
+      "description": "Explore running shoes."
+    },
+    {
+      "name": "Clothing",
+      "slug": "clothing",
+      "parent_slug": null,
+      "description": "Shop clothing for training and an active lifestyle."
+    },
+    {
+      "name": "Training Apparel",
+      "slug": "training-apparel",
+      "parent_slug": "clothing",
+      "description": "Explore training apparel."
+    },
+    {
+      "name": "Training Equipment",
+      "slug": "training-equipment",
+      "parent_slug": null,
+      "description": "Shop training equipment for training and an active lifestyle."
+    },
+    {
+      "name": "Strength Equipment",
+      "slug": "strength-equipment",
+      "parent_slug": "training-equipment",
+      "description": "Explore strength equipment."
+    },
+    {
+      "name": "Accessories",
+      "slug": "accessories",
+      "parent_slug": null,
+      "description": "Shop accessories for training and an active lifestyle."
+    },
+    {
+      "name": "Gym Bags",
+      "slug": "gym-bags",
+      "parent_slug": "accessories",
+      "description": "Explore gym bags."
+    },
+    {
+      "name": "Cardio",
+      "slug": "cardio",
+      "parent_slug": null,
+      "description": "Shop cardio for training and an active lifestyle."
+    },
+    {
+      "name": "Home Cardio",
+      "slug": "home-cardio",
+      "parent_slug": "cardio",
+      "description": "Explore home cardio."
+    },
+    {
+      "name": "Team Sports",
+      "slug": "team-sports",
+      "parent_slug": null,
+      "description": "Shop team sports for training and an active lifestyle."
+    },
+    {
+      "name": "Ball Sports",
+      "slug": "ball-sports",
+      "parent_slug": "team-sports",
+      "description": "Explore ball sports."
+    }
+  ],
+  "products": [
+    {
+      "name": "Velocity Running Shoes",
+      "slug": "velocity-running-shoes",
+      "brand_slug": "veyra-motion",
+      "category_slug": "running-shoes",
+      "description": "Breathable mesh running shoes for everyday road training, with a cushioned sole.",
+      "attributes": {
+        "Color": "Black / Lime",
+        "Upper": "Mesh",
+        "Activity": "Running"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-VEL-01",
+          "price": "349.00",
+          "quantity": 12,
+          "attributes": {
+            "Size": "42"
+          }
+        },
+        {
+          "sku": "SP-DEMO-VEL-02",
+          "price": "349.00",
+          "quantity": 8,
+          "attributes": {
+            "Size": "43"
+          }
+        },
+        {
+          "sku": "SP-DEMO-VEL-03",
+          "price": "349.00",
+          "quantity": 0,
+          "attributes": {
+            "Size": "44"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/footwear/velocity-running-shoes-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Velocity Running Shoes — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Black mesh running shoe pair with vivid lime-green midsole accents and white foam midsoles, original modern silhouette, no brand mark. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        },
+        {
+          "file": "images/footwear/velocity-running-shoes-02.png",
+          "position": 1,
+          "is_primary": false,
+          "alt_text": "Velocity Running Shoes — alternate product view",
+          "generation_prompt": "Use the first image as the reference for product identity. Generate a new square photorealistic ecommerce studio photo of EXACTLY the same Velocity Running Shoes product, preserving color, material, precise design, number of items and all physical details. Change only the camera viewpoint to an alternate three-quarter angle from the opposite side. Very light neutral gray seamless backdrop #F4F4F4, soft diffuse studio light, natural contact shadow, whole product visible, centered with generous breathing room. No logos, text, watermarks, people, packaging or extra objects."
+        }
+      ]
+    },
+    {
+      "name": "Aero Pace Running Shoes",
+      "slug": "aero-pace-running-shoes",
+      "brand_slug": "veyra-motion",
+      "category_slug": "running-shoes",
+      "description": "Lightweight road shoes designed for comfortable everyday runs.",
+      "attributes": {
+        "Color": "White / Charcoal",
+        "Upper": "Mesh",
+        "Activity": "Running"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-AER-01",
+          "price": "299.00",
+          "quantity": 7,
+          "attributes": {
+            "Size": "39"
+          }
+        },
+        {
+          "sku": "SP-DEMO-AER-02",
+          "price": "299.00",
+          "quantity": 11,
+          "attributes": {
+            "Size": "40"
+          }
+        },
+        {
+          "sku": "SP-DEMO-AER-03",
+          "price": "299.00",
+          "quantity": 5,
+          "attributes": {
+            "Size": "41"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/footwear/aero-pace-running-shoes-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Aero Pace Running Shoes — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Pair of off-white breathable mesh road running shoes with charcoal heel accents and white foam midsoles, subtle icy-blue details. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Core Lift Training Shoes",
+      "slug": "core-lift-training-shoes",
+      "brand_slug": "nivaro-athletics",
+      "category_slug": "footwear",
+      "description": "Stable low-profile training shoes with a flat sole for indoor workouts.",
+      "attributes": {
+        "Color": "Graphite",
+        "Upper": "Synthetic mesh",
+        "Activity": "Training"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-CLT-01",
+          "price": "279.00",
+          "quantity": 9,
+          "attributes": {
+            "Size": "41"
+          }
+        },
+        {
+          "sku": "SP-DEMO-CLT-02",
+          "price": "279.00",
+          "quantity": 5,
+          "attributes": {
+            "Size": "42"
+          }
+        },
+        {
+          "sku": "SP-DEMO-CLT-03",
+          "price": "279.00",
+          "quantity": 3,
+          "attributes": {
+            "Size": "43"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/footwear/core-lift-training-shoes-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Core Lift Training Shoes — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Pair of graphite grey low top cross training shoes, wide flat black rubber sole and small muted lime detail, robust heel support. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Trail Ridge Shoes",
+      "slug": "trail-ridge-shoes",
+      "brand_slug": "veyra-motion",
+      "category_slug": "footwear",
+      "description": "Grippy trail shoes for outdoor sessions on uneven ground.",
+      "attributes": {
+        "Color": "Olive / Black",
+        "Upper": "Synthetic mesh",
+        "Activity": "Trail running"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-TRL-01",
+          "price": "389.00",
+          "quantity": 0,
+          "attributes": {
+            "Size": "42"
+          }
+        },
+        {
+          "sku": "SP-DEMO-TRL-02",
+          "price": "389.00",
+          "quantity": 0,
+          "attributes": {
+            "Size": "43"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/footwear/trail-ridge-shoes-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Trail Ridge Shoes — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Pair of dark olive trail running shoes with black rugged lugged outsole and subtle orange accents. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Core Training T-Shirt",
+      "slug": "core-training-t-shirt",
+      "brand_slug": "nivaro-athletics",
+      "category_slug": "training-apparel",
+      "description": "Lightweight short-sleeve training top for gym and everyday movement.",
+      "attributes": {
+        "Color": "Black / Lime",
+        "Material": "Polyester",
+        "Fit": "Regular"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-CTT-01",
+          "price": "79.90",
+          "quantity": 8,
+          "attributes": {
+            "Size": "S"
+          }
+        },
+        {
+          "sku": "SP-DEMO-CTT-02",
+          "price": "79.90",
+          "quantity": 24,
+          "attributes": {
+            "Size": "M"
+          }
+        },
+        {
+          "sku": "SP-DEMO-CTT-03",
+          "price": "79.90",
+          "quantity": 15,
+          "attributes": {
+            "Size": "L"
+          }
+        },
+        {
+          "sku": "SP-DEMO-CTT-04",
+          "price": "79.90",
+          "quantity": 4,
+          "attributes": {
+            "Size": "XL"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/clothing/core-training-t-shirt-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Core Training T-Shirt — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Single black short sleeve athletic performance t-shirt, plain front, subtle lime shoulder seam detail, ghost mannequin flat front product photography, no text. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        },
+        {
+          "file": "images/clothing/core-training-t-shirt-02.png",
+          "position": 1,
+          "is_primary": false,
+          "alt_text": "Core Training T-Shirt — alternate product view",
+          "generation_prompt": "Use the first image as the reference for product identity. Generate a new square photorealistic ecommerce studio photo of EXACTLY the same Core Training T-Shirt product, preserving color, material, precise design, number of items and all physical details. Change only the camera viewpoint to an alternate three-quarter angle from the opposite side. Very light neutral gray seamless backdrop #F4F4F4, soft diffuse studio light, natural contact shadow, whole product visible, centered with generous breathing room. No logos, text, watermarks, people, packaging or extra objects."
+        }
+      ]
+    },
+    {
+      "name": "Sprint Training Shorts",
+      "slug": "sprint-training-shorts",
+      "brand_slug": "nivaro-athletics",
+      "category_slug": "training-apparel",
+      "description": "Lightweight training shorts with an elastic waist and side pockets.",
+      "attributes": {
+        "Color": "Charcoal",
+        "Material": "Polyester",
+        "Fit": "Regular"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-STS-01",
+          "price": "89.90",
+          "quantity": 6,
+          "attributes": {
+            "Size": "S"
+          }
+        },
+        {
+          "sku": "SP-DEMO-STS-02",
+          "price": "89.90",
+          "quantity": 17,
+          "attributes": {
+            "Size": "M"
+          }
+        },
+        {
+          "sku": "SP-DEMO-STS-03",
+          "price": "89.90",
+          "quantity": 9,
+          "attributes": {
+            "Size": "L"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/clothing/sprint-training-shorts-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Sprint Training Shorts — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Single dark charcoal athletic running shorts, elastic waistband, two side pockets, plain front flat product shot, subtle grey trim. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Motion Zip Hoodie",
+      "slug": "motion-zip-hoodie",
+      "brand_slug": "nivaro-athletics",
+      "category_slug": "clothing",
+      "description": "Comfortable zip hoodie for warmups and everyday sport.",
+      "attributes": {
+        "Color": "Heather Grey",
+        "Material": "Cotton blend",
+        "Fit": "Regular"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-MZH-01",
+          "price": "179.00",
+          "quantity": 10,
+          "attributes": {
+            "Size": "M"
+          }
+        },
+        {
+          "sku": "SP-DEMO-MZH-02",
+          "price": "179.00",
+          "quantity": 7,
+          "attributes": {
+            "Size": "L"
+          }
+        },
+        {
+          "sku": "SP-DEMO-MZH-03",
+          "price": "179.00",
+          "quantity": 0,
+          "attributes": {
+            "Size": "XL"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/clothing/motion-zip-hoodie-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Motion Zip Hoodie — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Single premium heather grey athletic full zip hooded sweatshirt with black zipper, no logos, neat ghost mannequin front view. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Flex Performance Leggings",
+      "slug": "flex-performance-leggings",
+      "brand_slug": "nivaro-athletics",
+      "category_slug": "clothing",
+      "description": "Stretch leggings for training and general fitness.",
+      "attributes": {
+        "Color": "Black",
+        "Material": "Nylon / Elastane",
+        "Fit": "Fitted"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-FPL-01",
+          "price": "129.00",
+          "quantity": 5,
+          "attributes": {
+            "Size": "XS"
+          }
+        },
+        {
+          "sku": "SP-DEMO-FPL-02",
+          "price": "129.00",
+          "quantity": 8,
+          "attributes": {
+            "Size": "S"
+          }
+        },
+        {
+          "sku": "SP-DEMO-FPL-03",
+          "price": "129.00",
+          "quantity": 11,
+          "attributes": {
+            "Size": "M"
+          }
+        },
+        {
+          "sku": "SP-DEMO-FPL-04",
+          "price": "129.00",
+          "quantity": 3,
+          "attributes": {
+            "Size": "L"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/clothing/flex-performance-leggings-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Flex Performance Leggings — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Single pair black high-waisted full-length athletic leggings with subtle dark grey seam, flat product photography, no person. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Hex Dumbbells 10 kg",
+      "slug": "hex-dumbbells-10kg",
+      "brand_slug": "torqvale",
+      "category_slug": "strength-equipment",
+      "description": "Pair of rubber-coated hex dumbbells with steel handles.",
+      "attributes": {
+        "Color": "Black",
+        "Material": "Rubber / Steel",
+        "Set": "2 dumbbells"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-HD10-01",
+          "price": "249.00",
+          "quantity": 12,
+          "attributes": {
+            "Weight": "10 kg each"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/training-equipment/hex-dumbbells-10kg-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Hex Dumbbells 10 kg — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Two matching black rubber hex dumbbells with knurled silver steel handles, each 10 kg size, no printed numbers or logos, one angled beside the other. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        },
+        {
+          "file": "images/training-equipment/hex-dumbbells-10kg-02.png",
+          "position": 1,
+          "is_primary": false,
+          "alt_text": "Hex Dumbbells 10 kg — alternate product view",
+          "generation_prompt": "Use the first image as the reference for product identity. Generate a new square photorealistic ecommerce studio photo of EXACTLY the same Hex Dumbbells 10 kg product, preserving color, material, precise design, number of items and all physical details. Change only the camera viewpoint to an alternate three-quarter angle from the opposite side. Very light neutral gray seamless backdrop #F4F4F4, soft diffuse studio light, natural contact shadow, whole product visible, centered with generous breathing room. No logos, text, watermarks, people, packaging or extra objects."
+        }
+      ]
+    },
+    {
+      "name": "Cast Iron Kettlebell 16 kg",
+      "slug": "cast-iron-kettlebell-16kg",
+      "brand_slug": "torqvale",
+      "category_slug": "strength-equipment",
+      "description": "Cast iron kettlebell with a broad handle for strength training.",
+      "attributes": {
+        "Color": "Black",
+        "Material": "Cast iron"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-KB16-01",
+          "price": "179.00",
+          "quantity": 7,
+          "attributes": {
+            "Weight": "16 kg"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/training-equipment/cast-iron-kettlebell-16kg-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Cast Iron Kettlebell 16 kg — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: One black matte cast iron kettlebell, compact rounded body and thick curved handle with small lime collar, no text. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Resistance Band Set",
+      "slug": "resistance-band-set",
+      "brand_slug": "torqvale",
+      "category_slug": "training-equipment",
+      "description": "Five resistance loops for warmup, mobility and resistance exercises.",
+      "attributes": {
+        "Material": "Latex",
+        "Set": "5 bands",
+        "Color": "Assorted"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-RBS-01",
+          "price": "59.90",
+          "quantity": 28,
+          "attributes": {
+            "Set": "5-piece set"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/training-equipment/resistance-band-set-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Resistance Band Set — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: A neat set of five compact closed loop exercise resistance bands in coordinated lime, grey, dark teal, charcoal and black, laid parallel in a tidy arrangement, no lettering. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Adjustable Weight Bench",
+      "slug": "adjustable-weight-bench",
+      "brand_slug": "torqvale",
+      "category_slug": "training-equipment",
+      "description": "Adjustable exercise bench with padded support and a steel frame.",
+      "attributes": {
+        "Color": "Black",
+        "Material": "Steel / Foam",
+        "Adjustment": "Incline"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-AWB-01",
+          "price": "599.00",
+          "quantity": 3,
+          "attributes": {
+            "Model": "Standard"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/training-equipment/adjustable-weight-bench-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Adjustable Weight Bench — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: One sleek adjustable incline gym weight bench with black padded backrest angled at 30 degrees, black steel frame and subtle lime adjustment knob, full product in view. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Training Duffel 40 L",
+      "slug": "training-duffel-40l",
+      "brand_slug": "aerovex",
+      "category_slug": "gym-bags",
+      "description": "Spacious training bag with carry handles, shoulder strap and zip compartments.",
+      "attributes": {
+        "Color": "Black / Lime",
+        "Material": "Polyester",
+        "Capacity": "40 L"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-TD40-01",
+          "price": "159.00",
+          "quantity": 14,
+          "attributes": {
+            "Capacity": "40 L"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/accessories/training-duffel-40l-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Training Duffel 40 L — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Black 40-litre rectangular sport duffel bag with lime-green zipper pulls, two black webbing handles and a removable shoulder strap, plain without logos. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        },
+        {
+          "file": "images/accessories/training-duffel-40l-02.png",
+          "position": 1,
+          "is_primary": false,
+          "alt_text": "Training Duffel 40 L — alternate product view",
+          "generation_prompt": "Use the first image as the reference for product identity. Generate a new square photorealistic ecommerce studio photo of EXACTLY the same Training Duffel 40 L product, preserving color, material, precise design, number of items and all physical details. Change only the camera viewpoint to an alternate three-quarter angle from the opposite side. Very light neutral gray seamless backdrop #F4F4F4, soft diffuse studio light, natural contact shadow, whole product visible, centered with generous breathing room. No logos, text, watermarks, people, packaging or extra objects."
+        }
+      ]
+    },
+    {
+      "name": "Everyday Sport Backpack",
+      "slug": "everyday-sport-backpack",
+      "brand_slug": "aerovex",
+      "category_slug": "gym-bags",
+      "description": "Compact backpack for training essentials and everyday travel.",
+      "attributes": {
+        "Color": "Graphite",
+        "Material": "Polyester",
+        "Capacity": "25 L"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-ESB-01",
+          "price": "139.00",
+          "quantity": 10,
+          "attributes": {
+            "Capacity": "25 L"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/accessories/everyday-sport-backpack-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Everyday Sport Backpack — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Graphite black 25-litre sports backpack with a streamlined shape, padded shoulder straps and two zipped pockets, subtle lime zipper pull, front three-quarter view. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Hydration Bottle 750 ml",
+      "slug": "hydration-bottle-750ml",
+      "brand_slug": "aerovex",
+      "category_slug": "accessories",
+      "description": "Reusable sports bottle with a screw cap and carry loop.",
+      "attributes": {
+        "Color": "Lime / Black",
+        "Material": "Stainless steel",
+        "Capacity": "750 ml"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-HB75-01",
+          "price": "49.90",
+          "quantity": 32,
+          "attributes": {
+            "Capacity": "750 ml"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/accessories/hydration-bottle-750ml-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Hydration Bottle 750 ml — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: One matte lime-green cylindrical reusable sport water bottle 750ml with black screw top and small carrying loop, standing upright, no writing. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Grip Yoga Mat",
+      "slug": "grip-yoga-mat",
+      "brand_slug": "aerovex",
+      "category_slug": "accessories",
+      "description": "Textured exercise mat for mobility, stretching and floor workouts.",
+      "attributes": {
+        "Color": "Charcoal",
+        "Material": "TPE",
+        "Thickness": "6 mm"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-GYM-01",
+          "price": "89.90",
+          "quantity": 19,
+          "attributes": {
+            "Dimensions": "183 × 61 cm"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/accessories/grip-yoga-mat-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Grip Yoga Mat — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: One charcoal grey textured fitness yoga mat, partly unrolled with the remaining roll visible and clean black carrying strap next to it, no brand or writings. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Endurance Run Treadmill",
+      "slug": "endurance-run-treadmill",
+      "brand_slug": "aerovex",
+      "category_slug": "home-cardio",
+      "description": "Motorised indoor treadmill with a console and a compact frame.",
+      "attributes": {
+        "Color": "Black",
+        "Equipment": "Treadmill",
+        "Usage": "Indoor"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-ERT-01",
+          "price": "3299.00",
+          "quantity": 3,
+          "attributes": {
+            "Model": "Standard"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/cardio/endurance-run-treadmill-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Endurance Run Treadmill — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: One full-size modern compact black home treadmill with upright supports, dark console and discreet lime detail, realistic running deck and belt, entire machine visible in three-quarter view. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        },
+        {
+          "file": "images/cardio/endurance-run-treadmill-02.png",
+          "position": 1,
+          "is_primary": false,
+          "alt_text": "Endurance Run Treadmill — alternate product view",
+          "generation_prompt": "Use the first image as the reference for product identity. Generate a new square photorealistic ecommerce studio photo of EXACTLY the same Endurance Run Treadmill product, preserving color, material, precise design, number of items and all physical details. Change only the camera viewpoint to an alternate three-quarter angle from the opposite side. Very light neutral gray seamless backdrop #F4F4F4, soft diffuse studio light, natural contact shadow, whole product visible, centered with generous breathing room. No logos, text, watermarks, people, packaging or extra objects."
+        }
+      ]
+    },
+    {
+      "name": "Cycle Sprint Exercise Bike",
+      "slug": "cycle-sprint-exercise-bike",
+      "brand_slug": "aerovex",
+      "category_slug": "home-cardio",
+      "description": "Indoor cycling bike with an adjustable seat and resistance control.",
+      "attributes": {
+        "Color": "Black / Lime",
+        "Equipment": "Exercise bike",
+        "Usage": "Indoor"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-CSE-01",
+          "price": "1899.00",
+          "quantity": 5,
+          "attributes": {
+            "Model": "Standard"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/cardio/cycle-sprint-exercise-bike-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Cycle Sprint Exercise Bike — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: One indoor stationary exercise bike, compact black steel frame, front flywheel with lime ring, black saddle and ergonomic handlebars, whole bike visible. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Compact Rowing Machine",
+      "slug": "compact-rowing-machine",
+      "brand_slug": "torqvale",
+      "category_slug": "cardio",
+      "description": "Compact rowing machine with a sliding seat and adjustable resistance.",
+      "attributes": {
+        "Color": "Black / Grey",
+        "Equipment": "Rowing machine",
+        "Usage": "Indoor"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-CRM-01",
+          "price": "2199.00",
+          "quantity": 0,
+          "attributes": {
+            "Model": "Standard"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/cardio/compact-rowing-machine-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Compact Rowing Machine — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: One realistic home magnetic rowing machine, long black aluminium rail, sleek grey resistance housing, seat, footrests and handle, full machine positioned diagonal to camera. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Speed Jump Rope",
+      "slug": "speed-jump-rope",
+      "brand_slug": "aerovex",
+      "category_slug": "cardio",
+      "description": "Compact speed rope with ergonomic handles for cardio and conditioning.",
+      "attributes": {
+        "Color": "Lime / Black",
+        "Material": "Steel cable / Polymer",
+        "Length": "3 m"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-SJR-01",
+          "price": "39.90",
+          "quantity": 35,
+          "attributes": {
+            "Length": "3 m"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/cardio/speed-jump-rope-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Speed Jump Rope — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: One speed jump rope with two black slim textured handles and a neatly coiled bright lime cable, tidy arrangement, no writing. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Court Pro Basketball",
+      "slug": "court-pro-basketball",
+      "brand_slug": "courtvanta",
+      "category_slug": "ball-sports",
+      "description": "Textured basketball for recreational court practice.",
+      "attributes": {
+        "Color": "Orange / Black",
+        "Material": "Rubber",
+        "Sport": "Basketball"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-CPB-01",
+          "price": "99.90",
+          "quantity": 16,
+          "attributes": {
+            "Size": "Size 7"
+          }
+        },
+        {
+          "sku": "SP-DEMO-CPB-02",
+          "price": "94.90",
+          "quantity": 10,
+          "attributes": {
+            "Size": "Size 6"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/team-sports/court-pro-basketball-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Court Pro Basketball — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Single realistic dark orange basketball with black channels and a pebbled rubber surface, no letters or logos, centered. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        },
+        {
+          "file": "images/team-sports/court-pro-basketball-02.png",
+          "position": 1,
+          "is_primary": false,
+          "alt_text": "Court Pro Basketball — alternate product view",
+          "generation_prompt": "Use the first image as the reference for product identity. Generate a new square photorealistic ecommerce studio photo of EXACTLY the same Court Pro Basketball product, preserving color, material, precise design, number of items and all physical details. Change only the camera viewpoint to an alternate three-quarter angle from the opposite side. Very light neutral gray seamless backdrop #F4F4F4, soft diffuse studio light, natural contact shadow, whole product visible, centered with generous breathing room. No logos, text, watermarks, people, packaging or extra objects."
+        }
+      ]
+    },
+    {
+      "name": "Strike Match Football",
+      "slug": "strike-match-football",
+      "brand_slug": "courtvanta",
+      "category_slug": "ball-sports",
+      "description": "Panelled football for recreational training and games.",
+      "attributes": {
+        "Color": "White / Lime",
+        "Material": "Synthetic leather",
+        "Sport": "Football"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-SMF-01",
+          "price": "109.00",
+          "quantity": 20,
+          "attributes": {
+            "Size": "Size 5"
+          }
+        },
+        {
+          "sku": "SP-DEMO-SMF-02",
+          "price": "99.00",
+          "quantity": 9,
+          "attributes": {
+            "Size": "Size 4"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/team-sports/strike-match-football-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Strike Match Football — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Single regulation classic white soccer football with original charcoal and vivid lime geometric panel pattern, no logo or letters, centered. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Volley Flight Ball",
+      "slug": "volley-flight-ball",
+      "brand_slug": "courtvanta",
+      "category_slug": "team-sports",
+      "description": "Lightweight volleyball for indoor team sessions.",
+      "attributes": {
+        "Color": "White / Blue",
+        "Material": "Synthetic leather",
+        "Sport": "Volleyball"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-VFB-01",
+          "price": "119.00",
+          "quantity": 13,
+          "attributes": {
+            "Size": "Size 5"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/team-sports/volley-flight-ball-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Volley Flight Ball — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Single white and royal blue volleyball with curved panels and understated charcoal accents, no lettering or logo. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    },
+    {
+      "name": "Agility Cone Set",
+      "slug": "agility-cone-set",
+      "brand_slug": "courtvanta",
+      "category_slug": "team-sports",
+      "description": "Six low-profile markers for agility drills and team practice.",
+      "attributes": {
+        "Color": "Lime / Orange",
+        "Material": "Plastic",
+        "Set": "6 cones"
+      },
+      "variants": [
+        {
+          "sku": "SP-DEMO-ACS-01",
+          "price": "34.90",
+          "quantity": 26,
+          "attributes": {
+            "Set": "6-piece set"
+          }
+        }
+      ],
+      "images": [
+        {
+          "file": "images/team-sports/agility-cone-set-01.png",
+          "position": 0,
+          "is_primary": true,
+          "alt_text": "Agility Cone Set — main product view",
+          "generation_prompt": "Use case: product-mockup. Make ONE square 1:1 photorealistic professional ecommerce studio product photograph, used in the fictional SportStore Energy Lab catalog. Subject: Six low training marker cones, vivid lime and orange, neatly arranged and stacked in two groups, clean training gear, no writing. Clean uniform very light neutral gray seamless studio backdrop (#F4F4F4), soft diffuse daylight lighting, subtle natural contact shadow, premium crisp material texture, realistic anatomy and proportions, photograph full product with breathing room, centered and visually large, sharp focus. No people, retail packaging, logos, brand marks, captions, labels or watermarks, no extra props, no collage."
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 env = environ.Env()
 env.read_env(BASE_DIR / ".env", overwrite=False)
 
+CATALOG_STORAGE_BACKEND = env("CATALOG_STORAGE_BACKEND", default="s3")
+
+if CATALOG_STORAGE_BACKEND not in {"s3", "local"}:
+    raise ImproperlyConfigured("CATALOG_STORAGE_BACKEND must be s3 or local.")
+
+CATALOG_LOCAL_MEDIA_ENABLED = False
+CATALOG_LOCAL_MEDIA_ORIGIN = env("CATALOG_LOCAL_MEDIA_ORIGIN", default="")
+
 CATALOG_S3_BUCKET = env("CATALOG_S3_BUCKET", default="")
 CATALOG_S3_REGION = env("CATALOG_S3_REGION", default="")
 

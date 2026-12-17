@@ -3,7 +3,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.generics import get_object_or_404
 
 from .models import Inventory, Product, ProductImage, ProductVariant
-from .storage import cleanup_object, get_storage
+from .storage import check_storage_database, cleanup_object, get_storage
 
 
 def _unique_conflict(exc, model, allowed_fields):
@@ -96,10 +96,12 @@ def _image_boundary():
 def create_image(product_id, *, file, **metadata):
     _image_boundary()
     get_object_or_404(Product, pk=product_id)
+    check_storage_database()
     storage = get_storage()
     uploaded = storage.upload(file)
     try:
         with transaction.atomic(durable=True):
+            check_storage_database(lock=True)
             product = get_object_or_404(
                 Product.objects.select_for_update(), pk=product_id
             )
@@ -122,10 +124,14 @@ def create_image(product_id, *, file, **metadata):
 def update_image(product_id, image_id, *, file=None, **metadata):
     _image_boundary()
     get_object_or_404(ProductImage, pk=image_id, product_id=product_id)
+    if file is not None:
+        check_storage_database()
     storage = get_storage() if file is not None else None
     uploaded = storage.upload(file) if file is not None else None
     try:
         with transaction.atomic(durable=True):
+            if uploaded is not None:
+                check_storage_database(lock=True)
             get_object_or_404(Product.objects.select_for_update(), pk=product_id)
             image = get_object_or_404(
                 ProductImage.objects.select_for_update(),
@@ -164,6 +170,7 @@ def update_image(product_id, image_id, *, file=None, **metadata):
 def delete_image(product_id, image_id):
     _image_boundary()
     with transaction.atomic(durable=True):
+        check_storage_database(lock=True)
         get_object_or_404(Product.objects.select_for_update(), pk=product_id)
         image = get_object_or_404(
             ProductImage.objects.select_for_update(), pk=image_id, product_id=product_id

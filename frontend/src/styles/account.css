@@ -1,0 +1,173 @@
+@layer components {
+  .account-page {
+    width: min(calc(100% - clamp(2.5rem, 10vw, 9rem)), 31rem);
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .account-page-wide {
+    width: min(calc(100% - clamp(2.5rem, 10vw, 9rem)), 56rem);
+    flex: 1;
+  }
+
+  .account-page > * + * {
+    margin-top: 1rem;
+  }
+
+  .account-title {
+    font-size: clamp(2.6rem, 6vw, 4.25rem);
+  }
+
+  .account-panel {
+    min-width: 0;
+    border-radius: var(--radius-panel);
+    background: var(--color-surface);
+    padding: clamp(1rem, 3.5vw, 2rem);
+  }
+
+  .account-form,
+  .account-fields,
+  .address-card,
+  .address-grid {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .account-fields {
+    min-width: 0;
+  }
+
+  .account-form .field {
+    min-width: 0;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .account-form .input {
+    min-height: 2.875rem;
+    min-width: 0;
+    font-size: 1rem;
+  }
+
+  .account-form .input[readonly] {
+    background: color-mix(in srgb, var(--color-charcoal) 5%, var(--color-white));
+  }
+
+  .account-footer {
+    font-size: 0.9rem;
+  }
+
+  .account-actions,
+  .account-toolbar,
+  .address-card-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+  }
+
+  .account-toolbar {
+    justify-content: space-between;
+  }
+
+  .inline-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  :is(.inline-link, button.nav-link):not(:disabled):hover {
+    cursor: pointer;
+  }
+
+  .inline-link:disabled {
+    opacity: 0.55;
+  }
+
+  .form-error,
+  .form-notice {
+    border: 1px solid;
+    border-radius: var(--radius-control);
+    padding: 0.65rem 0.8rem;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .form-error {
+    border-color: #e8b4b1;
+    background: #fff3f2;
+    color: #861d1a;
+  }
+
+  .form-notice {
+    border-color: #7da525;
+    background: color-mix(in srgb, var(--color-lime) 18%, var(--color-white));
+  }
+
+  .field-error {
+    color: #861d1a;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .account-section-title {
+    font: 800 2rem/1 var(--font-display);
+  }
+
+  .address-checkbox {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  .address-checkbox input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--color-lime);
+  }
+
+  .address-card {
+    gap: 0.65rem;
+    align-content: start;
+    font-size: 0.925rem;
+    overflow-wrap: anywhere;
+  }
+
+  .address-card-title h2 {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .default-address {
+    border-radius: var(--radius-control);
+    background: var(--color-lime);
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 750;
+  }
+
+  .delete-confirm {
+    border-top: 1px solid #c7cbc9;
+    padding-top: 0.75rem;
+  }
+
+  .delete-confirm > * + * {
+    margin-top: 0.55rem;
+  }
+
+  @media (min-width: 40rem) {
+    .address-grid,
+    .address-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .address-checkbox {
+      grid-column: 1 / -1;
+    }
+  }
+}

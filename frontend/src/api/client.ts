@@ -1,10 +1,10 @@
 const API_PREFIX = '/api/v1/'
 
-type ApiOptions = Pick<RequestInit, 'method' | 'headers' | 'signal'> & {
+export type ApiOptions = Pick<RequestInit, 'method' | 'headers' | 'signal'> & {
   json?: unknown
 }
 
-type ApiResult<T> = {
+export type ApiResult<T> = {
   status: number
   requestId: string | null
   data: T | undefined
@@ -15,6 +15,7 @@ type ApiErrorOptions = {
   code: string
   details?: unknown
   requestId?: string | null
+  retryAfter?: string | null
   cause?: unknown
 }
 
@@ -23,6 +24,7 @@ export class ApiError extends Error {
   readonly code: string
   readonly details: unknown
   readonly requestId: string | null
+  readonly retryAfter: string | null
 
   constructor(message: string, options: ApiErrorOptions) {
     super(message, { cause: options.cause })
@@ -31,6 +33,7 @@ export class ApiError extends Error {
     this.code = options.code
     this.details = options.details
     this.requestId = options.requestId ?? null
+    this.retryAfter = options.retryAfter ?? null
   }
 }
 
@@ -117,6 +120,7 @@ export async function apiRequest<T>(
       code: error?.code ?? 'HTTP_ERROR',
       details: error?.details,
       requestId: requestId ?? error?.requestId,
+      retryAfter: response.headers.get('Retry-After'),
     })
   }
 

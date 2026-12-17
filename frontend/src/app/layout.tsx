@@ -1,13 +1,17 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { useAuth } from '../features/account/session'
 import { Container } from '../ui/primitives'
 
-const primaryLinks = [
-  { to: '/catalog', label: 'Catalog' },
-  { to: '/account', label: 'Account' },
-  { to: '/cart', label: 'Cart' },
-]
-
 function Header() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function signOut() {
+    logout()
+    void navigate('/login', { replace: true })
+  }
+
   return (
     <header className="site-header">
       <Container className="header-inner">
@@ -15,11 +19,20 @@ function Header() {
           SPORT<span>STORE</span>
         </Link>
         <nav className="primary-nav" aria-label="Main navigation">
-          {primaryLinks.map(({ to, label }) => (
-            <NavLink key={to} to={to} className="nav-link">
-              {label}
-            </NavLink>
-          ))}
+          <NavLink to="/catalog" className="nav-link">Catalog</NavLink>
+          {user ? (
+            <>
+              <NavLink to="/account" className="nav-link">Account</NavLink>
+              {user.role === 'CUSTOMER' && <NavLink to="/cart" className="nav-link">Cart</NavLink>}
+              {user.role === 'MANAGER' && <NavLink to="/manager" className="nav-link">Manager</NavLink>}
+              <button type="button" className="nav-link" onClick={signOut}>Logout</button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login" className="nav-link">Login</NavLink>
+              <NavLink to="/register" className="nav-link">Register</NavLink>
+            </>
+          )}
         </nav>
       </Container>
     </header>
@@ -37,6 +50,12 @@ function Footer() {
 }
 
 export function Layout() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <div className="site-layout">
       <a className="skip-link" href="#main-content">Skip to content</a>

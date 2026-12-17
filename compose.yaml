@@ -30,10 +30,14 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.local
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}"
       CELERY_BROKER_URL: ${CELERY_BROKER_URL:-}
+      DJANGO_HOST_PORT: ${DJANGO_HOST_PORT:-8000}
+      CATALOG_STORAGE_BACKEND: ${CATALOG_STORAGE_BACKEND:-s3}
+      CATALOG_LOCAL_MEDIA_ORIGIN: ${CATALOG_LOCAL_MEDIA_ORIGIN:-}
     ports:
       - "127.0.0.1:${DJANGO_HOST_PORT:-8000}:8000"
     volumes:
       - .:/app
+      - catalog_media:/app/media
     depends_on:
       postgres:
         condition: service_healthy
@@ -110,6 +114,7 @@ services:
       DJANGO_SECURE_SSL_REDIRECT: "False"
       DJANGO_SECURE_HSTS_SECONDS: "0"
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres-validation:5432/${POSTGRES_DB}"
+      CATALOG_STORAGE_BACKEND: s3
       CATALOG_S3_BUCKET: ""
       CATALOG_S3_REGION: ""
       AWS_EC2_METADATA_DISABLED: "true"
@@ -132,4 +137,5 @@ services:
 
 volumes:
   postgres_data:
+  catalog_media:
   validation_postgres_data:

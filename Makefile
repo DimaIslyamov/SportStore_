@@ -6,6 +6,7 @@ export DJANGO_SETTINGS_MODULE
 .PHONY: docker-check docker-test docker-migrate docker-migrations
 .PHONY: tokens-clean docker-tokens-clean
 .PHONY: up-celery stop-celery logs-celery ps-celery
+.PHONY: seed-demo
 
 tokens-clean:
 	$(PYTHON) manage.py flushexpiredtokens
@@ -73,3 +74,7 @@ docker-migrate:
 
 docker-migrations:
 	docker compose exec django python manage.py makemigrations
+
+seed-demo:
+	docker compose exec $(if $(filter 1,$(DEMO_APPLY)),,-T) django \
+		python -B scripts/import_demo_catalog.py $(if $(filter 1,$(DEMO_APPLY)),--apply,--dry-run --check-existing)

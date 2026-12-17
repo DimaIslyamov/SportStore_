@@ -11,8 +11,8 @@ RUN python -m pip install --no-cache-dir -r requirements-dev.txt \
     && python -m pip check
 
 RUN useradd --create-home --uid 10001 appuser \
-    && mkdir -p /app/staticfiles \
-    && chown appuser:appuser /app/staticfiles
+    && mkdir -p /app/staticfiles /app/media \
+    && chown appuser:appuser /app/staticfiles /app/media
 
 COPY --chown=appuser:appuser . .
 USER appuser

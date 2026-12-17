@@ -1,31 +1,9 @@
-import { useEffect } from 'react'
 import { Link } from 'react-router'
+import { usePageTitle } from '../app/page-title'
 import { Container } from '../ui/primitives'
 
-export function HomePage() {
-  return (
-    <Container className="intro">
-      <div className="intro-copy">
-        <p className="intro-label">Sporting goods</p>
-        <h1 className="intro-title">Built to<br />move.</h1>
-        <Link className="button" to="/catalog">
-          View catalog <span aria-hidden="true">→</span>
-        </Link>
-      </div>
-      <div className="intro-photo" aria-hidden="true">
-        <img src="/sportstore-running.webp" alt="" width="1199" height="1312" />
-      </div>
-    </Container>
-  )
-}
-
 function StatusPage({ title, message }: { title: string; message: string }) {
-  useEffect(() => {
-    document.title = `${title} | SportStore`
-    return () => {
-      document.title = 'SportStore'
-    }
-  }, [title])
+  usePageTitle(title)
 
   return (
     <Container className="status-page">
@@ -49,4 +27,8 @@ export function NotFoundPage() {
       message="Check the address or return to the SportStore home page."
     />
   )
+}
+
+export function ForbiddenPage() {
+  return <StatusPage title="Access denied" message="Your account does not have permission to open this page." />
 }

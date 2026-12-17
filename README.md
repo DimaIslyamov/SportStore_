@@ -150,8 +150,8 @@ Compose overrides `DATABASE_URL` inside the Django container to connect to
 `postgres:5432`. The example host connection uses `127.0.0.1:5433`. Keep `.env`
 private; it is excluded from Git.
 
-**Image storage:** S3 is optional for starting the API and using the core shopping
-workflow. Uploading or replacing images requires `CATALOG_S3_BUCKET`,
+**Image storage:** `CATALOG_STORAGE_BACKEND=s3` is the default. S3 is optional for
+starting the API and using the core shopping workflow. S3 uploads require `CATALOG_S3_BUCKET`,
 `CATALOG_S3_REGION`, and valid credentials resolved through Boto3's standard
 credential provider chain. For environment-based credentials, set
 `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`; temporary credentials also require
@@ -216,6 +216,54 @@ Use `make up` for subsequent development starts and `make logs` to follow the
 Django logs. `make down` removes the development containers and network,
 including optional async containers, and retains `sportstore_postgres_data`.
 The default project remains `sportstore`.
+
+## Demo Catalog
+
+The demo manifest and photos are in `demo/`. Once the development services are
+healthy and the existing migrations are applied, preview the import with
+`make seed-demo`. This validates the files and checks PostgreSQL for catalog and
+attribute conflicts. Attribute values for missing products or variants appear
+as waiting for catalog records.
+
+For an approved import, register a demo account, promote it with
+`docker compose exec django python manage.py promote_manager <email>`, and
+configure the storage backend. Run `make seed-demo DEMO_APPLY=1` from a
+terminal and enter the Manager credentials when prompted. Use a dedicated demo
+database while the importer is running. Existing stock quantities are preserved.
+
+The importer creates catalog records through the Manager API first, then adds
+product and variant attributes in a single Django transaction. Matching values
+are reused and conflicting values stop the attribute import. The attribute step
+uses the same manifest in both storage modes. To preview just that step, run
+`docker compose exec -T django python manage.py import_demo_attributes --dry-run`.
+
+### Local Demo without AWS
+
+In a fresh clone, prepare `.env` as described above and set
+`CATALOG_STORAGE_BACKEND=local` and `DJANGO_DEBUG=True`. Leave the AWS variables
+blank. Use a separate Compose project and a fresh database for Local Demo.
+
+```bash
+export COMPOSE_PROJECT_NAME=sportstore-demo
+docker compose up -d --wait postgres
+docker compose build django
+docker compose run --rm django python manage.py migrate
+docker compose up -d --wait django
+make seed-demo
+```
+
+If the standard ports are in use, set `DJANGO_HOST_PORT` and `POSTGRES_HOST_PORT`
+in `.env` before starting. Local image URLs use `http://127.0.0.1:<DJANGO_HOST_PORT>`
+by default. Set `CATALOG_LOCAL_MEDIA_ORIGIN` to use another browser-facing HTTP
+origin. Keep that origin reachable after import because it is stored with each
+photo. Django serves the catalog media only with local development settings and
+`DEBUG=True`. The project's `catalog_media` volume persists across restarts.
+
+After the preview is accepted, register and promote a Manager in the demo
+database as above, then run `make seed-demo DEMO_APPLY=1`. Start the frontend
+with `cd frontend`, `npm ci` and `npm run dev`. Set `SPORTSTORE_API_TARGET` to
+the published Django origin if you changed its port. Open the Vite URL printed
+by `npm run dev`.
 
 ## Optional Order Confirmation — Redis and Celery
 

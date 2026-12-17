@@ -1,8 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
+import { AuthProvider } from '../features/account/auth-provider'
+import { CartProvider } from '../features/cart/cart-provider'
 import { AppRoutes } from './routes'
 import '../styles/index.css'
+import '../styles/storefront.css'
+import '../styles/account.css'
+import '../styles/cart.css'
+import '../styles/checkout.css'
 
 const root = document.getElementById('root')
 
@@ -13,7 +19,11 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
-      <AppRoutes />
+      <AuthProvider>
+        <CartProvider>
+          <AppRoutes />
+        </CartProvider>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )
