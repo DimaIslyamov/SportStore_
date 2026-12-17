@@ -1,0 +1,99 @@
+@layer components {
+  .orders-page,
+  .orders-panel,
+  .orders-list,
+  .ordered-items {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .order-row,
+  .order-heading,
+  .ordered-item,
+  .order-totals > div,
+  .ordered-item-prices > div {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+  }
+
+  .order-row h2,
+  .order-heading h2,
+  .ordered-item h3,
+  .order-total {
+    font-weight: 800;
+  }
+
+  .order-row,
+  .order-heading,
+  .ordered-item,
+  .order-address,
+  .order-totals {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .order-row h2,
+  .order-heading h2 {
+    line-height: 1.25;
+    margin-bottom: 0.25rem;
+  }
+
+  .order-row .text-link {
+    justify-self: end;
+  }
+
+  .order-status {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    border-radius: var(--radius-control);
+    padding: 0.28rem 0.65rem;
+    background: #e4e6e5;
+    color: #242927;
+    font-size: 0.85rem;
+    font-weight: 750;
+  }
+
+  .order-status[data-status="PENDING"] { background: #fff0c8; color: #604208; }
+  .order-status[data-status="PAID"] { background: #e0f9a4; color: #273706; }
+  .order-status[data-status="PROCESSING"] { background: #e1edf9; color: #224567; }
+  .order-status[data-status="SHIPPED"] { background: #eee7f9; color: #573575; }
+  .order-status[data-status="DELIVERED"] { background: #d7f0e2; color: #175339; }
+  .order-status[data-status="CANCELLED"] { background: #f8e4e1; color: #80251d; }
+
+  .order-address { font-style: normal; }
+
+  .ordered-item + .ordered-item,
+  .order-totals .order-total,
+  .order-cancel-confirmation {
+    border-top: 1px solid #c7cbc9;
+    padding-top: 0.75rem;
+  }
+
+  .ordered-item-prices,
+  .order-totals {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .ordered-item-prices {
+    min-width: min(100%, 12rem);
+    font-size: 0.9rem;
+  }
+
+  .ordered-item-prices dd { font-weight: 700; }
+
+  .order-cancel-confirmation .account-actions { margin-top: 0.45rem; }
+
+  @media (min-width: 46rem) {
+    .order-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 8rem 8rem auto;
+      align-items: center;
+    }
+  }
+}

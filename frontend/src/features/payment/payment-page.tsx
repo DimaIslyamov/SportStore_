@@ -50,7 +50,10 @@ function CustomerPayment({ userId, orderId }: { userId: number; orderId: number 
               </div>}
               {(payment || order) && <div><dt>Currency</dt><dd>{payment?.currency ?? order?.currency}</dd></div>}
             </dl>
-            <Link className="text-link" to="/catalog">Continue shopping <span aria-hidden="true">→</span></Link>
+            <div className="account-actions">
+              <Link className="text-link" to={`/account/orders/${orderId}`}>View order <span aria-hidden="true">→</span></Link>
+              <Link className="text-link" to="/catalog">Continue shopping <span aria-hidden="true">→</span></Link>
+            </div>
           </section>
           {order && (
             <form className="account-panel checkout-panel" onSubmit={(event) => {

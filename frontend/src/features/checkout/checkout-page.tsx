@@ -86,6 +86,7 @@ function CustomerCheckout({ userId }: { userId: number }) {
             {order.status === 'PENDING' && <Link className="button" to={`/orders/${order.id}/payment`}>
               Proceed to payment <span aria-hidden="true">→</span>
             </Link>}
+            <Link className="text-link" to={`/account/orders/${order.id}`}>View order <span aria-hidden="true">→</span></Link>
             <Link className="text-link" to="/catalog">Continue shopping <span aria-hidden="true">→</span></Link>
           </div>
         </div>

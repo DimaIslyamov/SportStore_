@@ -46,6 +46,7 @@ export function AccountPage() {
       </form>
       <div className="account-footer account-actions">
         {user.role === 'CUSTOMER' && <Link className="inline-link" to="/account/addresses">Address book</Link>}
+        {user.role === 'CUSTOMER' && <Link className="inline-link" to="/account/orders">My Orders</Link>}
         <button className="inline-link" type="button" onClick={logout}>Sign out</button>
       </div>
     </AccountScreen>
