@@ -15,4 +15,5 @@ staticfiles
 media
 work
 outputs
+frontend/
 .DS_Store

@@ -1,11 +1,12 @@
-# SportStore API
+# SportStore
 
 ## Project Overview
 
-SportStore is a diploma backend project for a sporting goods store, built as a
-modular monolith with Django REST Framework and PostgreSQL. Customers can browse
-products, manage a cart, place orders, simulate payments, and track their orders.
-Managers maintain the shared catalog, stock levels, and order fulfillment.
+SportStore is a diploma project for an online sporting goods store. Its React
+storefront and Manager Dashboard use a Django REST Framework API backed by
+PostgreSQL. Customers can browse products, manage a cart, place orders, simulate
+payments, and track delivery. Managers maintain the shared catalog, stock,
+product images, and order fulfillment.
 
 The verified end-to-end workflow is registration and JWT login → catalog and
 variant selection → cart → checkout → Fake Payment → PAID → PROCESSING →
@@ -19,11 +20,12 @@ strings.
 
 | Area | Technologies |
 | --- | --- |
+| Frontend | React, TypeScript, React Router, Vite, Tailwind CSS, Node.js 24.24.0 |
 | Language & Framework | Python 3.13 in Docker, Django 5.2 |
 | API & Authentication | Django REST Framework, SimpleJWT |
 | Database | PostgreSQL 17, psycopg |
-| Infrastructure | Docker Compose, Django development server, Gunicorn (WSGI), WhiteNoise, Redis and Celery |
-| File Storage | Amazon S3 via boto3; Pillow for image validation |
+| Infrastructure | Docker Compose, Nginx, Django development server, Gunicorn (WSGI), WhiteNoise, Redis and Celery |
+| File Storage | Django FileSystemStorage or Amazon S3 via boto3, with Pillow for image validation |
 | API Documentation | drf-spectacular, OpenAPI 3.0.3, Swagger UI |
 | Testing & Code Quality | pytest, pytest-django, Ruff |
 
@@ -45,9 +47,9 @@ Dependency constraints are defined in [requirements.txt](requirements.txt) and
 - Hierarchical categories, brands, products, variants, and product/variant attributes.
 - Public catalog with category, brand, price, and stock filters; text search;
   ordering by name or price; pagination with 12 products per page.
-- Manager operations for products, variants, inventory, and product images.
+- Manager operations for categories, brands, products, variants, inventory, and product images.
 - Variant-level prices and stock quantities; validated multipart image uploads to
-  S3, metadata updates, and primary-image selection.
+  the configured storage backend, metadata updates, and primary-image selection.
 
 ### Shopping Cart
 
@@ -92,6 +94,8 @@ Dependency constraints are defined in [requirements.txt](requirements.txt) and
 
 ```text
 SportStore_/
+├── frontend/             # Energy Lab storefront, Customer account, Manager Dashboard, Nginx
+├── demo/                 # Demo catalog manifest and photographs
 ├── accounts/             # Users, JWT, roles, addresses
 ├── catalog/              # Catalog, variants, inventory, images, S3 storage
 ├── cart/                 # Customer carts and item operations
@@ -108,7 +112,7 @@ SportStore_/
 │   ├── order_domain/
 │   ├── order_lifecycle/
 │   └── payments/
-├── scripts/              # Includes demo_order_snapshots.py
+├── scripts/              # Catalog importer and development tools
 ├── manage.py
 ├── compose.yaml          # Development, async, and isolated validation
 ├── Dockerfile
@@ -121,6 +125,13 @@ SportStore_/
 Views coordinate HTTP handling, serializers validate and represent data, services
 implement business operations, and queryset helpers prepare optimized reads.
 PostgreSQL constraints and transactions enforce data integrity.
+
+In Compose, Nginx serves the compiled React application and falls back to
+`index.html` for direct frontend routes. Requests to `/api/` are forwarded to
+`django:8000` on the Compose network with their original path and query string.
+The browser uses the same origin for the app and API. Django connects to
+PostgreSQL over that network. Product image URLs point to Django's published
+media origin in Local Demo or directly to the configured S3 bucket.
 
 ## Getting Started — Development
 
@@ -144,14 +155,14 @@ Edit `.env` before starting the services:
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Set the development database name, user, and a URL-safe password |
 | `DATABASE_URL` | For host-based Python commands, match the database credentials and `POSTGRES_HOST_PORT` |
 | `DJANGO_ALLOWED_HOSTS` | Keep the supplied localhost values for the default local setup |
-| `DJANGO_HOST_PORT`, `POSTGRES_HOST_PORT` | Default host ports: 8000 for Django, 5433 for PostgreSQL |
+| `FRONTEND_HOST_PORT`, `DJANGO_HOST_PORT`, `POSTGRES_HOST_PORT` | Default loopback ports are 8080 for the store, 8000 for Django, and 5433 for PostgreSQL |
 
 Compose overrides `DATABASE_URL` inside the Django container to connect to
 `postgres:5432`. The example host connection uses `127.0.0.1:5433`. Keep `.env`
 private; it is excluded from Git.
 
-**Image storage:** `CATALOG_STORAGE_BACKEND=s3` is the default. S3 is optional for
-starting the API and using the core shopping workflow. S3 uploads require `CATALOG_S3_BUCKET`,
+Choose `CATALOG_STORAGE_BACKEND=local` for a credential-free demo. The default
+`s3` mode requires `CATALOG_S3_BUCKET`,
 `CATALOG_S3_REGION`, and valid credentials resolved through Boto3's standard
 credential provider chain. For environment-based credentials, set
 `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`; temporary credentials also require
@@ -165,12 +176,10 @@ application-set expiry; access depends on the object existing and S3 read
 permissions. The application does not generate presigned URLs or proxy private
 images, and a SportStore JWT does not authorize S3 downloads.
 
-Catalog image delivery assumes public read access to the dedicated catalog
-media prefix. Bucket policies and Block Public Access settings are managed
-outside the application; the repository cannot confirm a deployed bucket's
-privacy. A private object will not load anonymously through its unsigned URL.
-Preserve existing AWS access controls and use an approved image-delivery
-configuration.
+Use the approved development bucket for S3 Demo. Check that the existing
+delivery policy lets the browser read the catalog image URLs. Preserve the AWS
+access controls and use a separate database for each storage mode because
+stored URLs and object keys refer to the selected backend.
 
 ### 3. Start PostgreSQL and build Django
 
@@ -179,11 +188,11 @@ docker compose up -d --wait postgres
 docker compose build django
 ```
 
-### 4. Apply the existing migrations and start the API
+### 4. Apply the existing migrations and start the store
 
 ```bash
 docker compose run --rm django python manage.py migrate
-docker compose up -d --wait django
+make up
 ```
 
 Migrations are included in the repository. A first-time setup uses `migrate`;
@@ -193,33 +202,36 @@ generating initial migrations is not part of installation.
 
 ```bash
 docker compose ps
-curl -i http://127.0.0.1:8000/api/v1/health/
+curl -fsS http://127.0.0.1:8080/api/v1/health/
 docker compose exec django python manage.py check
 ```
 
-The health endpoint should return HTTP 200 with
-`{"status":"ok","database":"ok"}`. The database starts without demo users or
-products. Register a customer through Swagger. For manager operations, register a
+Open the [store](http://127.0.0.1:8080/) and [Swagger UI](http://127.0.0.1:8000/api/docs/).
+The proxied health endpoint should return HTTP 200 with
+`{"status":"ok","database":"ok"}`. The fresh database starts with an empty
+catalog. Register a Customer from the store. To create a Manager, register a
 separate account and promote that existing active user:
 
 ```bash
 docker compose exec django python manage.py promote_manager manager@example.com
 ```
 
-Replace the example email with the account you registered. Managers can then
-create catalog entries and set stock through the API. Django Admin is available
+Replace the example email with the account you registered. Sign in again to
+open the [Manager Dashboard](http://127.0.0.1:8080/manager). Django Admin is available
 at [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/); create a technical
 administrator with `docker compose exec django python manage.py createsuperuser`
 if needed.
 
 Use `make up` for subsequent development starts and `make logs` to follow the
 Django logs. `make down` removes the development containers and network,
-including optional async containers, and retains `sportstore_postgres_data`.
+including optional async containers, and retains the PostgreSQL and catalog
+media volumes.
 The default project remains `sportstore`.
 
 ## Demo Catalog
 
-The demo manifest and photos are in `demo/`. Once the development services are
+The demo manifest and photos are in `demo/`, including 24 products and 30 photos.
+Once the development services are
 healthy and the existing migrations are applied, preview the import with
 `make seed-demo`. This validates the files and checks PostgreSQL for catalog and
 attribute conflicts. Attribute values for missing products or variants appear
@@ -239,31 +251,50 @@ uses the same manifest in both storage modes. To preview just that step, run
 
 ### Local Demo without AWS
 
-In a fresh clone, prepare `.env` as described above and set
-`CATALOG_STORAGE_BACKEND=local` and `DJANGO_DEBUG=True`. Leave the AWS variables
-blank. Use a separate Compose project and a fresh database for Local Demo.
+Use a fresh clone or a dedicated working copy with its own `.env`. Compose loads
+the `.env` next to `compose.yaml` into Django through `env_file`, so changing only
+the CLI flag `--env-file` still leaves the original service environment file in
+use. Set `CATALOG_STORAGE_BACKEND=local`, `DJANGO_DEBUG=True`, and leave the AWS
+variables blank. Use a separate Compose project and a fresh database for Local Demo.
 
 ```bash
-export COMPOSE_PROJECT_NAME=sportstore-demo
+export COMPOSE_PROJECT_NAME=sportstore-local
 docker compose up -d --wait postgres
 docker compose build django
 docker compose run --rm django python manage.py migrate
-docker compose up -d --wait django
+make up
 make seed-demo
 ```
 
-If the standard ports are in use, set `DJANGO_HOST_PORT` and `POSTGRES_HOST_PORT`
+If the standard ports are in use, set the three host ports
 in `.env` before starting. Local image URLs use `http://127.0.0.1:<DJANGO_HOST_PORT>`
 by default. Set `CATALOG_LOCAL_MEDIA_ORIGIN` to use another browser-facing HTTP
 origin. Keep that origin reachable after import because it is stored with each
 photo. Django serves the catalog media only with local development settings and
 `DEBUG=True`. The project's `catalog_media` volume persists across restarts.
 
-After the preview is accepted, register and promote a Manager in the demo
-database as above, then run `make seed-demo DEMO_APPLY=1`. Start the frontend
-with `cd frontend`, `npm ci` and `npm run dev`. Set `SPORTSTORE_API_TARGET` to
-the published Django origin if you changed its port. Open the Vite URL printed
-by `npm run dev`.
+After the preview, register and promote a Manager in the demo database, then
+run `make seed-demo DEMO_APPLY=1`. Open the store on `FRONTEND_HOST_PORT`.
+
+### S3 Demo
+
+Use a separate working copy, project name, and database for S3 Demo. Select
+`CATALOG_STORAGE_BACKEND=s3` and fill in the approved development bucket, its
+region, and existing credentials in that copy's `.env`. Choose free host ports
+and follow the same startup, migration, and `seed-demo` steps. The browser
+loads the S3 URLs returned by the API.
+
+### Vite development
+
+With Django running, use the Node version from `frontend/.node-version`.
+The development server reads `SPORTSTORE_API_TARGET` and defaults to Django on
+`127.0.0.1:8000`. Open the URL printed by Vite.
+
+```bash
+cd frontend
+npm ci
+SPORTSTORE_API_TARGET=http://127.0.0.1:8000 npm run dev
+```
 
 ## Optional Order Confirmation — Redis and Celery
 
@@ -282,16 +313,16 @@ make logs-celery
 the worker with `redis://redis:6379/0`. The host Redis port defaults to 16379 on
 loopback. Redis uses temporary storage. Let queued tasks finish before stopping
 it. To return to the default development stack with your `.env` broker setting,
-run `make stop-celery` followed by `make up`. `make stop-celery` stops all four
-services in the async stack.
+run `make stop-celery` followed by `make up`. `make stop-celery` also stops the
+development services started alongside the async profile.
 
 ## Isolated Docker Validation
 
 | Setting | Development | Validation |
 | --- | --- | --- |
-| Services | `postgres`, `django` | `postgres-validation`, `django-validation` |
+| Services | `postgres`, `django`, `frontend` | `postgres-validation`, `django-validation` |
 | Django | Local settings, runserver, source bind mount | Base settings, Gunicorn and WhiteNoise, code and collected static files from the image |
-| Host access | Loopback ports 8000 for Django and 5433 for PostgreSQL by default | Loopback port 18023 for Django; PostgreSQL is available within the Compose network |
+| Host access | Loopback ports 8080 for the store, 8000 for Django, and 5433 for PostgreSQL by default | Loopback port 18023 for Django; PostgreSQL is available within the Compose network |
 | Project and volume | `sportstore`, `sportstore_postgres_data` | `sportstore-validation`, `sportstore-validation_validation_postgres_data` |
 
 Generate `.env.validation` once from the repository root. The command creates a
@@ -395,6 +426,20 @@ to success; the order supplies the amount and currency.
 
 ## Testing & Code Quality
 
+The frontend job in [GitHub Actions](.github/workflows/ci.yml) uses the Node
+version from `frontend/.node-version`. Reproduce the job locally from the
+repository root:
+
+```bash
+cd frontend
+npm ci
+npm run lint
+npm run typecheck
+npm run build
+cd ..
+git diff --check
+```
+
 With the development Docker services running, execute the checks from the
 repository root:
 
@@ -451,9 +496,14 @@ checks and `makemigrations --check --dry-run`; `make test` runs pytest;
 
 ## Project Status & Scope
 
-**Diploma MVP complete.** The PostgreSQL quality gate, API security hardening,
-isolated Docker validation, and shopping workflow through delivery are in place.
-GitHub Actions runs quality checks, and Redis and Celery support optional order
-confirmation after checkout. Catalog caching, reviews, wishlists, promotions,
-real payment integrations, webhooks, refunds, and public deployment remain outside
-the implemented scope.
+**Diploma MVP.** The store covers catalog browsing, Customer checkout and Fake
+Payment, and Manager fulfillment through delivery. The workflow defines separate
+GitHub Actions jobs for frontend and backend quality checks. Redis and Celery
+support optional order confirmation after checkout.
+
+Manager catalog reads use the public API, which hides inactive records and
+products without an active variant. The editor retains the response for an
+open form. Image uploads with an uncertain result require a fresh read of the
+published image list before retry. The payment provider is simulation-only.
+Catalog caching, reviews, wishlists, promotions, real payments, refunds, and
+public deployment remain outside the diploma scope.

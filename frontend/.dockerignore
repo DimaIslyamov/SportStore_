@@ -1,0 +1,15 @@
+*
+!.node-version
+!Dockerfile
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!nginx.conf
+!public/
+!src/
+**/.env
+**/.env.*
+**/.npmrc
+**/.DS_Store
