@@ -10,6 +10,7 @@ import '../styles/account.css'
 import '../styles/cart.css'
 import '../styles/checkout.css'
 import '../styles/orders.css'
+import '../styles/manager.css'
 
 const root = document.getElementById('root')
 

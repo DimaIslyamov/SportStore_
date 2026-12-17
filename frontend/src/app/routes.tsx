@@ -11,17 +11,13 @@ import { CheckoutPage } from '../features/checkout/checkout-page'
 import { MyOrdersPage } from '../features/orders/my-orders-page'
 import { OrderDetailPage } from '../features/orders/order-detail-page'
 import { PaymentPage } from '../features/payment/payment-page'
-import { NotFoundPage, UpcomingPage } from '../features/pages'
+import { ManagerOrderDetail, ManagerOrders } from '../features/manager/manager-orders'
+import { ManagerProductEditor } from '../features/manager/manager-product-editor'
+import { ManagerProducts } from '../features/manager/manager-products'
+import { ManagerReferences } from '../features/manager/manager-references'
+import { ManagerDashboard, ManagerLayout } from '../features/manager/manager-ui'
+import { NotFoundPage } from '../features/pages'
 import { Layout } from './layout'
-
-const managerRoutes = [
-  { path: 'manager', title: 'Manager dashboard' },
-  { path: 'manager/categories', title: 'Manage categories' },
-  { path: 'manager/brands', title: 'Manage brands' },
-  { path: 'manager/products', title: 'Manage products' },
-  { path: 'manager/orders', title: 'Manage orders' },
-  { path: 'manager/orders/:id', title: 'Manage order' },
-]
 
 export function AppRoutes() {
   return (
@@ -45,9 +41,16 @@ export function AppRoutes() {
           <Route path="account/orders/:id" element={<OrderDetailPage />} />
         </Route>
         <Route element={<RequireAccount role="MANAGER" />}>
-          {managerRoutes.map(({ path, title }) => (
-            <Route key={path} path={path} element={<UpcomingPage title={title} />} />
-          ))}
+          <Route path="manager" element={<ManagerLayout />}>
+            <Route index element={<ManagerDashboard />} />
+            <Route path="categories" element={<ManagerReferences key="categories" kind="categories" />} />
+            <Route path="brands" element={<ManagerReferences key="brands" kind="brands" />} />
+            <Route path="products" element={<ManagerProducts />} />
+            <Route path="products/new" element={<ManagerProductEditor />} />
+            <Route path="products/edit/:slug" element={<ManagerProductEditor />} />
+            <Route path="orders" element={<ManagerOrders />} />
+            <Route path="orders/:id" element={<ManagerOrderDetail />} />
+          </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

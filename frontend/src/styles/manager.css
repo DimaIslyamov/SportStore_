@@ -1,0 +1,88 @@
+@layer components {
+  .manager-page,
+  .manager-stack,
+  .manager-fields,
+  .manager-dashboard,
+  .manager-columns {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .manager-columns {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .manager-dashboard {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+
+  .manager-dashboard a,
+  .manager-list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    overflow-wrap: anywhere;
+  }
+
+  .manager-dashboard a { font: 800 2rem/1 var(--font-display); }
+  .manager-dashboard a:hover { background: var(--color-lime); }
+
+  .manager-nav,
+  .manager-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem;
+  }
+
+  .manager-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-radius: var(--radius-control);
+    padding: 0.4rem 0.75rem;
+    font-weight: 750;
+  }
+
+  .manager-nav a:hover,
+  .manager-nav a[aria-current="page"] { background: var(--color-lime); }
+
+  .manager-search .field { flex: 1 1 12rem; max-width: 26rem; }
+  .manager-fields .field { min-width: 0; }
+  .manager-fields textarea,
+  .manager-stack textarea { resize: vertical; }
+
+  .manager-list li { padding-block: 0.65rem; }
+  .manager-list li + li { border-top: 1px solid #c7cbc9; }
+
+  .manager-check {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    font-weight: 750;
+  }
+
+  .manager-image-thumb {
+    display: grid;
+    width: 4.5rem;
+    aspect-ratio: 1;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+    background: var(--color-white);
+  }
+
+  .manager-image-thumb img { width: 100%; height: 100%; object-fit: contain; }
+
+  @media (min-width: 48rem) {
+    .manager-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .manager-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .manager-full { grid-column: 1 / -1; }
+  }
+}

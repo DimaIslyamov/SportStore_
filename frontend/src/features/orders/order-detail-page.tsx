@@ -14,7 +14,7 @@ function OrderHistoryLink() {
   return <Link className="text-link" to="/account/orders"><span aria-hidden="true">←</span> Back to My Orders</Link>
 }
 
-function OrderedItems({ order }: { order: OrderDetail }) {
+export function OrderedItems({ order }: { order: OrderDetail }) {
   return (
     <section className="account-panel orders-panel" aria-labelledby="ordered-items">
       <h2 className="account-section-title" id="ordered-items">Order items</h2>
@@ -38,7 +38,7 @@ function OrderedItems({ order }: { order: OrderDetail }) {
   )
 }
 
-function OrderShippingAddress({ address }: { address: OrderDetail['shipping_address'] }) {
+export function OrderShippingAddress({ address }: { address: OrderDetail['shipping_address'] }) {
   return (
     <section className="account-panel orders-panel" aria-labelledby="order-delivery">
       <h2 className="account-section-title" id="order-delivery">Shipping address</h2>
@@ -54,7 +54,7 @@ function OrderShippingAddress({ address }: { address: OrderDetail['shipping_addr
   )
 }
 
-function OrderTotals({ order }: { order: OrderDetail }) {
+export function OrderTotals({ order }: { order: OrderDetail }) {
   return (
     <dl className="order-totals">
       <div><dt>Subtotal</dt><dd>{formatPrice(order.subtotal, order.currency)}</dd></div>

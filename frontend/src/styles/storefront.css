@@ -142,6 +142,15 @@
     font-weight: 600;
   }
 
+  .home-page [aria-labelledby="home-categories"] .category-links > li {
+    background: transparent;
+  }
+
+  .home-page [aria-labelledby="home-categories"] .category-links a {
+    justify-content: center;
+    text-align: center;
+  }
+
   .category-links a:is(:hover, :focus-visible) span,
   .product-card-link:is(:hover, :focus-visible) h3 span {
     background: var(--color-lime);

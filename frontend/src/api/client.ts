@@ -1,8 +1,8 @@
 const API_PREFIX = '/api/v1/'
 
-export type ApiOptions = Pick<RequestInit, 'method' | 'headers' | 'signal'> & {
-  json?: unknown
-}
+export type ApiOptions = Pick<RequestInit, 'method' | 'headers' | 'signal'> & (
+  { json?: unknown; form?: never } | { form: FormData; json?: never }
+)
 
 export type ApiResult<T> = {
   status: number
@@ -70,7 +70,7 @@ function readErrorEnvelope(data: unknown) {
 
 export async function apiRequest<T>(
   path: string,
-  { method = 'GET', headers, json, signal }: ApiOptions = {},
+  { method = 'GET', headers, json, form, signal }: ApiOptions = {},
 ): Promise<ApiResult<T>> {
   const base = new URL(API_PREFIX, window.location.origin)
   const url = new URL(path, base)
@@ -81,7 +81,8 @@ export async function apiRequest<T>(
 
   const requestHeaders = new Headers(headers)
   requestHeaders.set('Accept', 'application/json')
-  let body: string | undefined
+  let body: string | FormData | undefined = form
+  if (form) requestHeaders.delete('Content-Type')
   if (json !== undefined) {
     requestHeaders.set('Content-Type', 'application/json')
     body = JSON.stringify(json)
